@@ -1,0 +1,15 @@
+--- a/docker/gather_data/webcrawler.py
++++ b/docker/gather_data/webcrawler.py
+@@ -50,7 +50,11 @@ def test_https(url):
+         except requests.exceptions.TooManyRedirects:
+             return False
+
+-    if 'http://' or 'https://' not in url:
++    # BUGFIX: Correct boolean logic for URL protocol checking
++    # 'if 'http://' or 'https://' not in url:' always evaluates 'http://' (truthy)
++    # and then checks if that string is not in url, which is incorrect logic
++    # The correct check is to verify that neither protocol is present
++    if 'http://' not in url and 'https://' not in url:
+         _url = 'https://' + url
+
+         if test_url(_url) == False:

@@ -1,0 +1,40 @@
+--- a/docker/web/app.py
++++ b/docker/web/app.py
+@@ -158,7 +158,13 @@ def analyze():
+
+ if __name__ == '__main__':
+-    app.run(debug=True, host='0.0.0.0', port=7007, threaded=True)
++    # SECURITY FIX: Disable debug mode in production
++    # debug=True exposes interactive debugger remotely, allowing code execution
++    # In production, use a proper WSGI server like gunicorn instead:
++    # gunicorn app:app --bind 0.0.0.0:7007 --workers 4
++    import os
++    debug_mode = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
++    app.run(debug=debug_mode, host='0.0.0.0', port=7007, threaded=True)
+
+
+--- a/docker/control_flow/lambda_function.py
++++ b/docker/control_flow/lambda_function.py
+@@ -25,7 +25,12 @@ def handler(event, context):
+
+
+ if __name__ == '__main__':
+-    app.run(debug=True, host='0.0.0.0', port=3333)
++    # SECURITY FIX: Disable debug mode in production
++    # debug=True exposes interactive debugger remotely, allowing code execution
++    import os
++    debug_mode = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
++    app.run(debug=debug_mode, host='0.0.0.0', port=3333)
+
+--- a/docker/predict/lambda_function.py
++++ b/docker/predict/lambda_function.py
+@@ -15,4 +15,9 @@ def handler(event, context):
+
+
+ if __name__ == '__main__':
+-    app.run(debug=True, host='0.0.0.0', port=5000)
++    # SECURITY FIX: Disable debug mode in production
++    # debug=True exposes interactive debugger remotely, allowing code execution
++    import os
++    debug_mode = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
++    app.run(debug=debug_mode, host='0.0.0.0', port=5000)

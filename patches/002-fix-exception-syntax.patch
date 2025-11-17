@@ -1,0 +1,14 @@
+--- a/docker/control_flow/mongo_query_results.py
++++ b/docker/control_flow/mongo_query_results.py
+@@ -91,7 +91,9 @@ def insert(entries: list, url: str):
+     # prev_urls = db['queries'].find({'TLD': url}).distinct('url')
+     try:
+         prev_urls = set([x['url'] for x in list(db['queries'].find({'TLD': url}))[0]['articles']])
+-    except IndexError or KeyError:
++    except (IndexError, KeyError):
++        # BUGFIX: Correct exception handling syntax
++        # 'except IndexError or KeyError:' only catches IndexError due to how 'or' evaluates
++        # The correct syntax is 'except (IndexError, KeyError):' to catch both exceptions
+         prev_urls = []
+
+     try:
